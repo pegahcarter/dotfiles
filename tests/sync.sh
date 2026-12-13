@@ -43,6 +43,19 @@ token = "FAKEVALUE"
 export X=ghp_FAKEVALUE
 contact: someone@example.com FAKEVALUE
 export PATH=/home/someone/FAKEVALUE
+password = "FAKEVALUE"
+export DB_PASSWORD=FAKEVALUE
+EOF
+
+# The product name 1password is not a credential; a bare or prefixed password still is.
+n=0
+while IFS= read -r line; do
+  n=$((n + 1)); printf '%s\n' "$line" > "$T/sample"
+  scan "$T/sample"; rc=$?
+  check "clean sample $n (${line:0:24})" "[ $rc -eq 0 ]"
+done << 'EOF'
+    "1password@1password": true
+    "repo": "1Password/1password-claude-plugin"
 EOF
 
 scan "$T/does-not-exist"; rc=$?

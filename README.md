@@ -26,7 +26,7 @@ Shell, Git, [mise](https://mise.jdx.dev), VS Code and coding agent configuration
 - The synced files are the ones listed in `FILES` in `dotfiles-sync`. The extension list is generated from `code-insiders` on each run.
 - It is one-way. The files in the home directory are the source of truth, so edit those, not the copies here.
 - Any change to a synced file is published, including `mise use`, `mise upgrade`, `git config --global` and hand edits.
-- If the scan matches, nothing is committed and a desktop notification appears. The scan is a pattern list and cannot recognise every secret.
+- If the scan matches, nothing is committed and a desktop notification appears. The scan is a pattern list and cannot recognise every secret. It skips the product name `1password`, so a credential keyed `1password` is not caught.
 - Personal Git settings belong in `~/.gitconfig.local`, which is not synced.
 - It pushes all unpushed commits on `main`. If GitHub has commits this machine lacks, the push fails until you run `git pull --rebase`.
 - Changes to the scripts, units, tests, the `AGENTS.md` symlink and this README are committed by hand.

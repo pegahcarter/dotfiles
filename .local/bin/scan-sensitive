@@ -11,8 +11,9 @@ PATTERNS=(
   # email addresses and absolute home paths
   '@[a-z0-9-]+\.(com|io|org|net|dev)' '/home/' '/Users/'
   # assignments to credential-named keys
-  '(token|secret|passw(or)?d|private[_-]?key|api[_-]?key|access[_-]?key|mnemonic)([_-][a-z0-9_]*)?["'\'']?\s*[:=]'
-  'password'
+  # (?<!1) skips the product name 1password, so a credential keyed 1password is not detected
+  '(token|secret|(?<!1)passw(or)?d|private[_-]?key|api[_-]?key|access[_-]?key|mnemonic)([_-][a-z0-9_]*)?["'\'']?\s*[:=]'
+  '(?<!1)password'
   # known token formats and key blocks
   'ghp_' 'gho_' 'github_pat_' 'sk-[a-z0-9]' 'npm_[a-z0-9]{36}' 'AKIA[0-9A-Z]{16}' 'BEGIN [A-Z ]*PRIVATE KEY'
   # URLs carrying a password or an RPC provider key
@@ -28,7 +29,7 @@ trap 'rm -f "$canary"' EXIT
 echo password > "$canary"
 
 status=0
-matches=$(rg --no-config --text --with-filename --line-number --ignore-case "${args[@]}" -- "$canary" "$@") || status=$?
+matches=$(rg --no-config --pcre2 --text --with-filename --line-number --ignore-case "${args[@]}" -- "$canary" "$@") || status=$?
 (( status == 0 )) || { echo "scan-sensitive: rg did not complete (exit $status)" >&2; exit 2; }
 
 ran=0
