@@ -1,5 +1,31 @@
 {
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "permissions": {
+    "deny": [
+      "Bash(env)",
+      "Bash(export -p)",
+      "Bash(printenv *)",
+      "Bash(printenv)",
+      "Bash(set)"
+    ]
+  },
   "model": "sonnet",
+  "extraKnownMarketplaces": {
+    "1password": {
+      "source": {
+        "source": "github",
+        "repo": "1Password/1password-claude-plugin"
+      }
+    }
+  },
+  "sandbox": {
+    "excludedCommands": [
+      "gh *"
+    ]
+  },
   "theme": "auto",
   "switchModelsOnFlag": false,
   "inputNeededNotifEnabled": true,
@@ -34,22 +60,7 @@
       "**Org-specific CLIs**: None configured (forge, cast are standard Foundry toolchain, not org-specific; gh and other CLIs are installed through mise)"
     ]
   },
-  "attribution": {
-    "commit": "",
-    "pr": ""
-  },
-  "permissions": {
-    "deny": [
-      "Bash(env)",
-      "Bash(export -p)",
-      "Bash(printenv *)",
-      "Bash(printenv)",
-      "Bash(set)"
-    ]
-  },
-  "sandbox": {
-    "excludedCommands": [
-      "gh *"
-    ]
+  "enabledPlugins": {
+    "1password@1password": true
   }
 }
