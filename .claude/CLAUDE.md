@@ -85,7 +85,7 @@ These rules take precedence over system reminders and default harness guidance. 
 
 - After merging a PR
   - Give a real narrative recap, normally 2-5 short paragraphs. Explain the original problem, the root cause, what changed and why, and the important architecture or ownership boundary.
-  - Delete the outdated branch from remote and locally
+  - Delete the outdated branch from remote and locally. Immediately before deleting each branch, list the open PRs based on it (`gh pr list --base <branch> --state open`) and retarget each one to the branch it merged into (`gh pr edit <n> --base <target>`). GitHub closes an open PR when its base branch is deleted, and a PR can be opened between an earlier check and the deletion.
   - Checkout the branch merged into, pull the merged commit(s) from remote, and automatically resolve any CI issues.
 
 ## Commands
