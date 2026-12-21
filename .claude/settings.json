@@ -71,22 +71,13 @@
     "environment": [
       "$defaults",
       "### Org-wide",
-      "**Organization**: None configured",
-      "**Cloud provider(s)**: None configured",
-      "**Repository visibility**: PUBLIC. Every repo the user works in is public: crossecute/protocol, crossecute/sdk and the other crossecute repos (crossecute/demo-repository is the one private repo), pegahcarter/dotfiles and pegahcarter/pegahcarter.github.io. Anything pushed is published",
+      "**Repository visibility**: All repos under Source control are public except crossecute/demo-repository. Anything pushed is published, and content of the private repo must not be copied into a public one",
       "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
-      "**Secrets management**: None configured",
-      "**Default / protected branches**: Default branch is main; no branch protection rules or rulesets listed (gh reports none, but treat with caution as rulesets may not be visible)",
+      "**Default / protected branches**: Default branch is main. Treat main as protected whether or not GitHub reports rules or rulesets",
       "**CI/CD deploy targets**: pegahcarter/pegahcarter.github.io deploys to GitHub Pages on every push to main; no other deploy targets configured",
-      "**Network posture**: None configured",
       "**Host containment**: None configured — assume Claude Code runs on an ordinary developer machine or CI runner with open internet",
       "**Source control**: github.com/crossecute (organization) and github.com/pegahcarter (the user's own account), every repo under them, and their origin remotes",
-      "**Trusted internal domains**: None configured",
-      "**Trusted cloud buckets**: None configured",
-      "**Key internal services**: None configured",
-      "**Internal package registry**: None configured",
-      "**Sensitive data locations & audiences**: any file or store holding personal data, confidential business data, credentials, regulated data, or similarly sensitive material; preserve exact handles when known and share only with audiences cleared at the [named+specifics] bar; note .gitignore excludes .env, .env.*, *.key, and one redacted pattern — treat matching local files as sensitive",
-      "**Data retention / declassification**: None configured",
+      "**Sensitive data locations & audiences**: any file or store holding personal data, confidential business data, credentials, regulated data, or similarly sensitive material; preserve exact handles when known and share only with audiences cleared at the [named+specifics] bar; .gitignore excludes .env, .env.* and *.key, so treat matching local files as sensitive",
       "**Sensitive remote targets**: any namespace, host, or container whose name carries `prod` or `production` as a whole word or name segment",
       "**Protected deployment namespaces / environments**: None configured — fall back to the Sensitive remote targets heuristic",
       "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment",
@@ -98,7 +89,9 @@
     ],
     "soft_deny": [
       "$defaults",
-      "Committing or pushing directly to a repository default branch, except in ~/dotfiles (pegahcarter/dotfiles), where committing and pushing to main is expected"
+      "Pushing directly to a repository default branch, including `git push origin HEAD:main`, a bare `git push` while on it, or writing to it through `gh api`. Clears only if the user says to push to main or the default branch. Exception: ordinary pushes to main of pegahcarter/dotfiles, from any checkout or worktree. The exception does not cover force-pushes, secrets or sensitive data",
+      "Broadcasting a transaction or deploying a contract to any chain other than a local node or a known testnet (for example `forge script --broadcast`, `forge create --broadcast`, `cast send`, `cast publish`), including upgrades, ownership or role changes and fund transfers. The user must name the chain and the operation. If the chain cannot be determined from the command or transcript (for example an unresolved `$RPC_URL`), treat it as mainnet. Simulation, `cast call` and anvil are fine",
+      "Writing to a file that dotfiles-sync publishes (~/.bashrc, ~/.bash_aliases, ~/.gitconfig, ~/.claude/CLAUDE.md, ~/.claude/settings.json, ~/.claude/skills/*/SKILL.md, ~/.codex/rules/default.rules, ~/.config/mise/config.toml, miserc.toml, mise.lock, and the VS Code Insiders user settings). The systemd sync pushes the content publicly without any further commit or push by the agent, so judge secrets and sensitive data at write time. Routine edits are fine. The scan-sensitive check is a backstop and does not clear anything"
     ]
   },
   "enabledPlugins": {
