@@ -9,7 +9,19 @@
       "Bash(export -p)",
       "Bash(printenv *)",
       "Bash(printenv)",
-      "Bash(set)"
+      "Bash(set)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.claude/.credentials.json)",
+      "Read(~/.claude.json)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)"
+    ],
+    "ask": [
+      "Bash(gh pr merge *)",
+      "Bash(gh api *merge*)"
     ]
   },
   "model": "sonnet",
@@ -22,9 +34,34 @@
     }
   },
   "sandbox": {
+    "enabled": true,
     "excludedCommands": [
-      "gh *"
-    ]
+      "gh *",
+      "dotfiles-sync*",
+      "systemctl --user *",
+      "cast *",
+      "psql *"
+    ],
+    "filesystem": {
+      "allowWrite": [
+        "~/.foundry",
+        "~/.cache",
+        "~/.local/share/pnpm",
+        "~/.local/share/mise"
+      ]
+    },
+    "credentials": {
+      "envVars": [
+        {
+          "name": "GH_TOKEN",
+          "mode": "deny"
+        },
+        {
+          "name": "GITHUB_TOKEN",
+          "mode": "deny"
+        }
+      ]
+    }
   },
   "theme": "auto",
   "switchModelsOnFlag": false,
@@ -58,6 +95,10 @@
       "**Trusted repos**: the local checkouts of the repos under Source control, such as ~/Documents/crossecute/protocol, ~/Documents/crossecute/crossecute-sdk, ~/Documents/pegahcarter.github.io and ~/dotfiles, plus git worktrees made from them. All are public, so only each repo's own work belongs in it; content ported from elsewhere is not its own work",
       "**Dotfiles**: ~/dotfiles is the public repo pegahcarter/dotfiles. The dotfiles-sync systemd units copy selected home files into it (including ~/.claude/CLAUDE.md), run the scan-sensitive check, then commit and push to main automatically. Commits and pushes to that repo's main are expected",
       "**Org-specific CLIs**: None configured (forge, cast are standard Foundry toolchain, not org-specific; gh and other CLIs are installed through mise)"
+    ],
+    "soft_deny": [
+      "$defaults",
+      "Committing or pushing directly to a repository default branch, except in ~/dotfiles (pegahcarter/dotfiles), where committing and pushing to main is expected"
     ]
   },
   "enabledPlugins": {
