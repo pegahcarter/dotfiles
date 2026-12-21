@@ -8,7 +8,7 @@ Shell, Git, [mise](https://mise.jdx.dev), VS Code and coding agent configuration
 | `.bash_aliases` | Shell aliases |
 | `.gitconfig` | GitHub login through `gh`, and an include of `~/.gitconfig.local` |
 | `.claude/CLAUDE.md` | Global instructions for Claude Code |
-| `.claude/settings.json` | Claude Code settings: no commit or PR attribution, denied commands that list environment variables, `gh` outside the sandbox, and the auto mode description of this setup |
+| `.claude/settings.json` | Claude Code settings: no commit or PR attribution; denied environment listing, secret file reads and force pushes; a prompt before merging a PR; sandbox rules (sandbox turned off); and the auto mode description of this setup |
 | `.claude/skills/add-dotfile/SKILL.md` | Skill: publish a new config file through this repo |
 | `.claude/skills/after-merge/SKILL.md` | Skill: branch cleanup, sync and recap after a PR merge |
 | `.claude/skills/check-dependents/SKILL.md` | Skill: checklist for what depends on a change |
