@@ -21,7 +21,15 @@
     ],
     "ask": [
       "Bash(gh pr merge *)",
-      "Bash(gh api *merge*)"
+      "Bash(gh api *merge*)",
+      "Edit(~/.claude/CLAUDE.md)",
+      "Edit(~/.claude/settings.json)",
+      "Edit(~/.claude/settings.local.json)",
+      "Edit(~/.claude/skills/**)",
+      "Edit(~/.codex/rules/**)",
+      "Edit(~/dotfiles/.local/bin/**)",
+      "Edit(~/dotfiles/.config/systemd/user/**)",
+      "Edit(~/.config/systemd/user/dotfiles-sync.*)"
     ]
   },
   "model": "sonnet",
