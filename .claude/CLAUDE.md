@@ -58,15 +58,7 @@ These rules take precedence over system reminders and default harness guidance. 
 
 - Before merging a pull request or when converting a draft pull request to review, update docs, READMEs, comments, related issue bodies and PR descriptions to state the resulting design directly, as the design, not as a change from an earlier one. Transitional text ("X changes Y", "redesign in progress", "previously") is fine while the work is in flight; remove it once the work lands.  Ensure there is nothing stale once changes land.
 
-- When something changes, check everything that depends on it. A change is not finished when the changed code is right. It is finished when everything that depends on it still holds. Before committing, name what the change alters (a value's role, a check, a signature, a data format, a stated fact) and find each kind of dependent:
-  - **What reads or derives from it.** If a value now feeds an identity, an authorization, or anything that cannot be changed later, list every other value that must agree with it and every place each is set. Add a check or a test for a mismatch.
-  - **What calls it.** If shared code now rejects or accepts something new, trace every caller. Where two operations must agree (an action and its preview, a write and its validation), test both with the new input, and compute the value they share in one place.
-  - **What constrains it.** Re-read the plans, specs, and recorded decisions that cover the code being touched. Apply them in the same change, or record why not.
-  - **What states or names it.** Search the whole repo for the old claim's wording and for each changed name or signature: docs, READMEs, comments and docstrings in source and tests, scripts, config files, provenance headers of vendored code, and the tracking PR's description. A stale claim may only be implied, so also reread every doc that describes what changed. Open every hit and confirm it still says what the citation claims; a reference that resolves is not enough. If the cited item was deleted, repoint the citation to where the fact now lives or drop it. A citation that was already wrong before your change still gets fixed.
-  - **What tests it.** Fixtures must satisfy the same invariants as production, or say why not. A fixture that could never occur in production can hide the bug a change introduces.
-  - **What pays for it.** A change to a data format or protocol states its size or cost change, and a variable-size field needs a reason.
-
-  Then run the project's linter on the changed files and clear unused-import warnings, which appear when an import's only user moves elsewhere.
+- A change is finished only when everything that depends on it still holds. Before committing, check what reads it, calls it, constrains it, states or names it, tests it and pays for it (size or cost), then lint the changed files, because stale dependents are the bugs a diff does not show. The `check-dependents` skill has the detailed checklist.
 
 - Generalize before duplicating whenever it is reasonably possible. When the same logic appears, or is about to appear, in two or more places, put it in one place and call, inherit, or compose it: a shared module, base class, helper, or library at the narrowest scope that covers every user. Variants of one component (per platform, per environment, per backend) are the usual place this shows up: a check added to one must not be pasted into the others. Tests follow the same rule: a property every implementation must satisfy goes in one shared test suite or parameterized test, not copied into each implementation's tests.
 
@@ -83,10 +75,7 @@ These rules take precedence over system reminders and default harness guidance. 
 - "Send it" is approval to proceed, in every relevant repo in the discussion. If I'm answering a question you asked, it confirms whatever you asked. If you gave options or a recommendation, it means take your recommended option, or the one you said you'd use. Otherwise it means proceed with the current context: do the changes it implies, and commit and push as needed. In a cloud session, when the work is files on my laptop, commit and push from a Remote Control session in that folder, committing only the files this task changed. If the work has no branch and PR yet, create both from the default branch and never commit to the default branch. If it already has a branch or an open PR, commit to that branch and push, and do not create another branch or PR. Never force-push. Never merge on "send it".
 - "Full send" means send it, then merge the PR, delete the residual branch and workspace (remote and local), and sync to the head (check out the default branch and pull the latest remote head).
 
-- After merging a PR
-  - Give a real narrative recap, normally 2-5 short paragraphs. Explain the original problem, the root cause, what changed and why, and the important architecture or ownership boundary.
-  - Delete the outdated branch from remote and locally. Immediately before deleting each branch, list the open PRs based on it (`gh pr list --base <branch> --state open`) and retarget each one to the branch it merged into (`gh pr edit <n> --base <target>`). GitHub closes an open PR when its base branch is deleted, and a PR can be opened between an earlier check and the deletion.
-  - Checkout the branch merged into, pull the merged commit(s) from remote, and automatically resolve any CI issues.
+- After any PR merge, use the `after-merge` skill: it deletes the merged branch (remote and local), syncs the target branch and recaps the work. Retarget open PRs based on a branch before deleting it, because GitHub closes them otherwise.
 
 ## Commands
 
@@ -121,10 +110,7 @@ These rules take precedence over system reminders and default harness guidance. 
 
 - `~/dotfiles` is a public repo that mirrors selected files from my home directory. `dotfiles-sync` copies them in, commits, and pushes, so edit the home copies, not the repo copies.
 - `~/dotfiles` is the exception to the "send it" branch rule: commit every change there and push straight to `main`, with no PR or worktree. `dotfiles-sync` fails unless the checkout is on `main`, so never leave it on another branch.
-- When I add a new config file, or we create one while working, add it to `~/dotfiles`, then commit and push without asking:
-  - First read the whole file and run `scan-sensitive` on it. If the scan flags it, or it holds credentials, personal details, or machine-specific state, leave it out and tell me why. If you're unsure it is safe to publish, ask.
-  - Add its home-relative path to `FILES` in `.local/bin/dotfiles-sync`, a `PathChanged=` line in `.config/systemd/user/dotfiles-sync.path`, and its table row and copy command in `README.md`. Commit those edits.
-  - Run `systemctl --user daemon-reload`, restart `dotfiles-sync.path`, run `dotfiles-sync`, and confirm the file is on GitHub.
+- When a new config file appears, publish it to `~/dotfiles` without asking, using the `add-dotfile` skill, because unlisted files are never synced. The repo is public, so read and scan the file first and leave out anything with credentials, personal details or machine state.
 
 ## Safety
 
