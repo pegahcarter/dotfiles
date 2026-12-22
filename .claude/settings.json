@@ -8,6 +8,7 @@
       "Bash(env)",
       "Bash(export -p)",
       "Bash(gh auth token*)",
+      "Bash(gh *pr merge*--admin*)",
       "Bash(git push * --force*)",
       "Bash(git push * -f*)",
       "Bash(git push --force*)",
