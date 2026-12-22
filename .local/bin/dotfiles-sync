@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Copy the synced home files into this repository, then commit and push what changed.
-# One-way: the live files are the source of truth and nothing is written to $HOME.
+# Copy the synced home and system files into this repository, then commit and push what changed.
+# One-way: the live files are the source of truth and nothing is written outside the repository.
 set -euo pipefail
 
 FILES=(
@@ -9,9 +9,13 @@ FILES=(
   .config/mise/config.toml .config/mise/miserc.toml .config/mise/mise.lock
   '.config/Code - Insiders/User/settings.json'
 )
+# Root-owned, relative to /. DOTFILES_SYSTEM_ROOT replaces / in the tests.
+SYSTEM_FILES=(
+  etc/claude-code/managed-settings.json
+)
 # Generated from the editor, so it exists only in the repository.
 EXTENSIONS='.config/Code - Insiders/User/extensions.txt'
-PUBLISH=("${FILES[@]}" "$EXTENSIONS")
+PUBLISH=("${FILES[@]}" "${SYSTEM_FILES[@]}" "$EXTENSIONS")
 repo=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)
 
 fail() {
@@ -35,6 +39,10 @@ trap 'rm -rf "$staging"' EXIT
 for f in "${FILES[@]}"; do
   [[ -f $HOME/$f ]] || fail "missing ~/$f"
   install -D -m 644 "$HOME/$f" "$staging/$f"
+done
+for f in "${SYSTEM_FILES[@]}"; do
+  [[ -f ${DOTFILES_SYSTEM_ROOT:-}/$f ]] || fail "missing /$f"
+  install -D -m 644 "${DOTFILES_SYSTEM_ROOT:-}/$f" "$staging/$f"
 done
 mkdir -p "$(dirname "$staging/$EXTENSIONS")"
 # An empty list is treated as a failed listing, so it cannot erase the published one.

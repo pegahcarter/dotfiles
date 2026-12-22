@@ -4,9 +4,10 @@
 . "$(dirname "$(readlink -f "$0")")/lib.bash"
 
 eval "$(sed -n '/^FILES=(/,/^)/p' "$src/.local/bin/dotfiles-sync")"
+eval "$(sed -n '/^SYSTEM_FILES=(/,/^)/p' "$src/.local/bin/dotfiles-sync")"
 eval "$(grep '^EXTENSIONS=' "$src/.local/bin/dotfiles-sync")"
 
-mkdir -p "$T/broken" "$T/home" "$T/repo"
+mkdir -p "$T/broken" "$T/home" "$T/system" "$T/repo"
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 
 stub "$T/stub/notify-send" "echo \"\$@\" >> '$T/notified'"
@@ -19,7 +20,7 @@ P="$T/stub:$(dirname "$rg_bin"):/usr/bin:/bin"
 scanner="$src/.local/bin/scan-sensitive"
 scan() { PATH=$P "$scanner" "$@" > "$T/scan.out" 2>&1; }
 
-for f in "${FILES[@]}"; do
+for f in "${FILES[@]}" "${SYSTEM_FILES[@]}"; do
   scan "$src/$f"; rc=$?
   check "clean: $f" "[ $rc -eq 0 ]"
 done
@@ -81,7 +82,7 @@ check "working rg: plain file clean" "[ $rc -eq 0 ]"
 
 # --- dotfiles-sync, run from a copy of the working tree
 (cd "$src" && git ls-files -z --cached --others --exclude-standard | xargs -0 cp -P --parents -t "$T/repo")
-(cd "$T/repo" && cp --parents "${FILES[@]}" "$T/home/" && cp "$T/extensions" "$EXTENSIONS")
+(cd "$T/repo" && cp --parents "${FILES[@]}" "$T/home/" && cp --parents "${SYSTEM_FILES[@]}" "$T/system/" && cp "$T/extensions" "$EXTENSIONS")
 git init -q --bare -b main "$T/remote.git"
 cd "$T/repo" || exit 1
 git init -q -b main
@@ -92,7 +93,7 @@ git commit -qm seed
 git remote add origin "$T/remote.git"
 git push -q -u origin main
 
-run() { env -i HOME="$T/home" PATH="$P" "$T/repo/.local/bin/dotfiles-sync" > "$T/run.out" 2>&1; }
+run() { env -i HOME="$T/home" DOTFILES_SYSTEM_ROOT="$T/system" PATH="$P" "$T/repo/.local/bin/dotfiles-sync" > "$T/run.out" 2>&1; }
 head_() { git -C "$T/repo" rev-parse HEAD; }
 remote_() { git -C "$T/remote.git" rev-parse main; }
 config="$T/home/.config/mise/config.toml"
@@ -103,6 +104,13 @@ check "no change: success, no commit" "[ $rc -eq 0 ] && [ $(head_) = $a ]"
 echo '# changed' >> "$config"; run; rc=$?
 check "change: committed and pushed" "[ $rc -eq 0 ] && [ $(head_) != $a ] && [ $(head_) = $(remote_) ]"
 check "change: message names the file" "git log -1 --format=%s | grep -qx 'chore(sync): update .config/mise/config.toml'"
+
+managed="$T/system/${SYSTEM_FILES[0]}"
+a=$(head_); echo >> "$managed"; run; rc=$?
+check "system file change: committed and pushed" "[ $rc -eq 0 ] && [ $(head_) != $a ] && [ $(head_) = $(remote_) ] && cmp -s '$managed' '${SYSTEM_FILES[0]}'"
+a=$(head_); mv "$managed" "$T/managed.bak"; run; rc=$?
+check "missing system file: refused" "[ $rc -ne 0 ] && [ $(head_) = $a ]"
+mv "$T/managed.bak" "$managed"
 
 a=$(head_)
 echo 'export PRIVATE_KEY=0xFAKEVALUE' >> "$T/home/.bashrc"

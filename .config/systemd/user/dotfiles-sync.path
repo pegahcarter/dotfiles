@@ -15,6 +15,7 @@ PathChanged=%h/.config/mise/config.toml
 PathChanged=%h/.config/mise/miserc.toml
 PathChanged=%h/.config/mise/mise.lock
 PathChanged=%h/.config/Code - Insiders/User/settings.json
+PathChanged=/etc/claude-code/managed-settings.json
 # Rewritten when an extension is installed, removed or updated.
 PathChanged=%h/.vscode-insiders/extensions/extensions.json
 

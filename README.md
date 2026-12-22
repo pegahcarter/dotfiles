@@ -23,18 +23,18 @@ Shell, Git, [mise](https://mise.jdx.dev), VS Code and coding agent configuration
 | `.local/bin/dotfiles-sync` | Copies the synced files into this repo, commits and pushes |
 | `.local/bin/scan-sensitive` | Refuses files that look like they hold secrets or personal details |
 | `.config/systemd/user/dotfiles-sync.*` | Runs the sync on file changes and every 15 minutes |
-| `etc/claude-code/managed-settings.json` | The same deny and ask rules as a root-owned Claude Code policy; installed by hand under `/etc` |
+| `etc/claude-code/managed-settings.json` | Copy of `/etc/claude-code/managed-settings.json`: the root-owned Claude Code deny and ask rules |
 | `tests/` | Tests for the scripts; not copied to the home directory |
 
 ## How the sync behaves
 
-- The synced files are the ones listed in `FILES` in `dotfiles-sync`. The extension list is generated from `code-insiders` on each run.
-- It is one-way. The files in the home directory are the source of truth, so edit those, not the copies here.
+- The synced files are the ones listed in `FILES` (from the home directory) and `SYSTEM_FILES` (from `/`) in `dotfiles-sync`. The extension list is generated from `code-insiders` on each run.
+- It is one-way. The live files are the source of truth, so edit those, not the copies here.
 - Any change to a synced file is published, including `mise use`, `mise upgrade`, `git config --global` and hand edits.
 - If the scan matches, nothing is committed and a desktop notification appears. The scan is a pattern list and cannot recognise every secret. It skips the product name `1password`, so a credential keyed `1password` is not caught.
 - Personal Git settings belong in `~/.gitconfig.local`, which is not synced.
 - It pushes all unpushed commits on `main`. If GitHub has commits this machine lacks, the push fails until you run `git pull --rebase`.
-- Changes to the scripts, units, tests, the `AGENTS.md` and skill symlinks, the managed settings and this README are committed by hand.
+- Changes to the scripts, units, tests, the `AGENTS.md` and skill symlinks and this README are committed by hand.
 
 ## Set up on a machine
 
@@ -98,10 +98,16 @@ systemctl --user link ~/dotfiles/.config/systemd/user/dotfiles-sync.service && s
 
 ## Managed Claude Code settings
 
-User and project settings cannot override the rules in `/etc/claude-code/managed-settings.json`, and changing the installed file needs `sudo`. Read the file, then install it, and repeat after changing it:
+User and project settings cannot override the rules in `/etc/claude-code/managed-settings.json`, and changing that file needs `sudo`. On a new machine, read the copy here, then install it before starting the sync:
 
 ```bash
 sudo install -D -m 644 -o root -g root ~/dotfiles/etc/claude-code/managed-settings.json /etc/claude-code/managed-settings.json
+```
+
+To change the rules, edit the installed file, and the sync publishes it:
+
+```bash
+sudoedit /etc/claude-code/managed-settings.json
 ```
 
 ## Run the tests
