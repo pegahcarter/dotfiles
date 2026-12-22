@@ -39,6 +39,7 @@
     ]
   },
   "model": "sonnet",
+  "outputStyle": "Carter",
   "extraKnownMarketplaces": {
     "1password": {
       "source": {
