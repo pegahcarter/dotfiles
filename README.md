@@ -8,7 +8,7 @@ Shell, Git, [mise](https://mise.jdx.dev), VS Code and coding agent configuration
 | `.bash_aliases` | Shell aliases |
 | `.gitconfig` | GitHub login through `gh`, and an include of `~/.gitconfig.local` |
 | `.claude/CLAUDE.md` | Global instructions for Claude Code |
-| `.claude/settings.json` | Claude Code settings: no commit or PR attribution; denied environment listing, secret file reads and force pushes; a prompt before merging a PR; sandbox rules (sandbox turned off); and the auto mode description of this setup |
+| `.claude/settings.json` | Claude Code settings: no commit or PR attribution; denied environment listing, secret file reads, printing the `gh` token, force pushes and admin PR merges; a prompt before deleting a repository or release, using `gh secret`, or editing agent instructions, settings, skills or the sync; sandbox rules (sandbox turned off); and the auto mode description of this setup |
 | `.claude/skills/add-dotfile/SKILL.md` | Skill: publish a new config file through this repo |
 | `.claude/skills/after-merge/SKILL.md` | Skill: branch cleanup, sync and recap after a PR merge |
 | `.claude/skills/check-dependents/SKILL.md` | Skill: checklist for what depends on a change |
@@ -23,6 +23,7 @@ Shell, Git, [mise](https://mise.jdx.dev), VS Code and coding agent configuration
 | `.local/bin/dotfiles-sync` | Copies the synced files into this repo, commits and pushes |
 | `.local/bin/scan-sensitive` | Refuses files that look like they hold secrets or personal details |
 | `.config/systemd/user/dotfiles-sync.*` | Runs the sync on file changes and every 15 minutes |
+| `etc/claude-code/managed-settings.json` | The same deny and ask rules as a root-owned Claude Code policy; installed by hand under `/etc` |
 | `tests/` | Tests for the scripts; not copied to the home directory |
 
 ## How the sync behaves
@@ -33,7 +34,7 @@ Shell, Git, [mise](https://mise.jdx.dev), VS Code and coding agent configuration
 - If the scan matches, nothing is committed and a desktop notification appears. The scan is a pattern list and cannot recognise every secret. It skips the product name `1password`, so a credential keyed `1password` is not caught.
 - Personal Git settings belong in `~/.gitconfig.local`, which is not synced.
 - It pushes all unpushed commits on `main`. If GitHub has commits this machine lacks, the push fails until you run `git pull --rebase`.
-- Changes to the scripts, units, tests, the `AGENTS.md` and skill symlinks and this README are committed by hand.
+- Changes to the scripts, units, tests, the `AGENTS.md` and skill symlinks, the managed settings and this README are committed by hand.
 
 ## Set up on a machine
 
@@ -93,6 +94,14 @@ Start the sync:
 
 ```bash
 systemctl --user link ~/dotfiles/.config/systemd/user/dotfiles-sync.service && systemctl --user enable --now ~/dotfiles/.config/systemd/user/dotfiles-sync.{path,timer}
+```
+
+## Managed Claude Code settings
+
+User and project settings cannot override the rules in `/etc/claude-code/managed-settings.json`, and changing the installed file needs `sudo`. Read the file, then install it, and repeat after changing it:
+
+```bash
+sudo install -D -m 644 -o root -g root ~/dotfiles/etc/claude-code/managed-settings.json /etc/claude-code/managed-settings.json
 ```
 
 ## Run the tests

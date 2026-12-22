@@ -1,0 +1,35 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(env)",
+      "Bash(export -p)",
+      "Bash(gh auth token*)",
+      "Bash(gh *pr merge*--admin*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(printenv *)",
+      "Bash(printenv)",
+      "Bash(set)",
+      "Read(~/.aws/**)",
+      "Read(~/.claude.json)",
+      "Read(~/.claude/.credentials.json)",
+      "Read(~/.ssh/**)"
+    ],
+    "ask": [
+      "Bash(gh release delete *)",
+      "Bash(gh repo delete *)",
+      "Bash(gh secret *)",
+      "Edit(~/.claude/CLAUDE.md)",
+      "Edit(~/.claude/settings.json)",
+      "Edit(~/.claude/settings.local.json)",
+      "Edit(~/.claude/skills/**)",
+      "Edit(~/.codex/rules/**)",
+      "Edit(~/.config/systemd/user/dotfiles-sync.*)",
+      "Edit(~/dotfiles/.config/systemd/user/**)",
+      "Edit(~/dotfiles/.local/bin/**)",
+      "Edit(~/dotfiles/etc/claude-code/**)"
+    ]
+  }
+}
