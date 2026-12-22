@@ -13,6 +13,7 @@ Shell, Git, [mise](https://mise.jdx.dev), VS Code and coding agent configuration
 | `.claude/skills/after-merge/SKILL.md` | Skill: branch cleanup, sync and recap after a PR merge |
 | `.claude/skills/check-dependents/SKILL.md` | Skill: checklist for what depends on a change |
 | `.claude/skills/write-article/SKILL.md` | Skill: write articles in my voice |
+| `.claude/skills/stop-slop/*` | Skill: remove AI writing patterns from prose, by [Hardik Pandya](https://github.com/hardikpandya/stop-slop) (MIT) |
 | `.claude/output-styles/carter.md` | Output style: how Claude Code talks to me |
 | `.agents/skills/*` | Symlinks to the skills above, so Codex loads them |
 | `.codex/AGENTS.md` | Symlink to `.claude/CLAUDE.md`, so Codex reads the same instructions |
@@ -49,7 +50,7 @@ git clone https://github.com/pegahcarter/dotfiles.git ~/dotfiles
 Back up any existing files, then copy these into place:
 
 ```bash
-cd ~/dotfiles && cp -P --parents .bashrc .bash_aliases .gitconfig .claude/CLAUDE.md .claude/settings.json .claude/skills/add-dotfile/SKILL.md .claude/skills/after-merge/SKILL.md .claude/skills/check-dependents/SKILL.md .claude/skills/write-article/SKILL.md .claude/output-styles/carter.md .agents/skills/add-dotfile .agents/skills/after-merge .agents/skills/check-dependents .agents/skills/write-article .codex/AGENTS.md .codex/rules/default.rules .config/mise/config.toml .config/mise/miserc.toml .config/mise/mise.lock '.config/Code - Insiders/User/settings.json' ~/
+cd ~/dotfiles && cp -P --parents .bashrc .bash_aliases .gitconfig .claude/CLAUDE.md .claude/settings.json .claude/skills/add-dotfile/SKILL.md .claude/skills/after-merge/SKILL.md .claude/skills/check-dependents/SKILL.md .claude/skills/write-article/SKILL.md .claude/output-styles/carter.md .claude/skills/stop-slop/SKILL.md .claude/skills/stop-slop/LICENSE .claude/skills/stop-slop/references/examples.md .claude/skills/stop-slop/references/phrases.md .claude/skills/stop-slop/references/structures.md .agents/skills/add-dotfile .agents/skills/after-merge .agents/skills/check-dependents .agents/skills/write-article .agents/skills/stop-slop .codex/AGENTS.md .codex/rules/default.rules .config/mise/config.toml .config/mise/miserc.toml .config/mise/mise.lock '.config/Code - Insiders/User/settings.json' ~/
 ```
 
 Install the tools:
