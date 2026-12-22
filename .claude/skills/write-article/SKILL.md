@@ -32,3 +32,4 @@ Write in the voice below. Ask me for what only I know: what happened, what I thi
 - Fix typos and split long winding sentences.
 - Check every fact, number and date.
 - Cut filler, stock openings and summaries that repeat the piece.
+- If you use `stop-slop`, this voice wins where they conflict, such as on questions, "What" or "How" openers and adverbs.
