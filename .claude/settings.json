@@ -39,6 +39,7 @@
     ]
   },
   "model": "sonnet",
+  "cleanupPeriodDays": 36500,
   "outputStyle": "Carter",
   "extraKnownMarketplaces": {
     "1password": {
