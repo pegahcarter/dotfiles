@@ -57,20 +57,61 @@
     }
   },
   "sandbox": {
-    "enabled": false,
+    "enabled": true,
+    "failIfUnavailable": true,
     "excludedCommands": [
-      "gh *",
-      "dotfiles-sync*",
-      "systemctl --user *",
       "cast *",
-      "psql *"
+      "dotfiles-sync",
+      "psql *",
+      "systemctl --user status *"
     ],
     "filesystem": {
       "allowWrite": [
-        "~/.foundry",
-        "~/.cache",
-        "~/.local/share/pnpm",
-        "~/.local/share/mise"
+        "~/",
+        "/tmp"
+      ],
+      "denyWrite": [
+        "~/.agents",
+        "~/.bash_aliases",
+        "~/.bashrc",
+        "~/.claude/CLAUDE.md",
+        "~/.claude/output-styles",
+        "~/.claude/plugins",
+        "~/.claude/settings.json",
+        "~/.claude/settings.local.json",
+        "~/.claude/skills",
+        "~/.codex",
+        "~/.config/systemd/user",
+        "~/.gitconfig",
+        "~/.gitconfig.local",
+        "~/.local/bin",
+        "~/.profile",
+        "~/.ssh",
+        "~/dotfiles/.agents",
+        "~/dotfiles/.claude",
+        "~/dotfiles/.codex",
+        "~/dotfiles/.config",
+        "~/dotfiles/.git/config",
+        "~/dotfiles/.git/hooks",
+        "~/dotfiles/.local"
+      ],
+      "denyRead": [
+        "/run/user"
+      ]
+    },
+    "network": {
+      "allowAllUnixSockets": true,
+      "allowedDomains": [
+        "github.com",
+        "*.github.com",
+        "*.githubusercontent.com",
+        "registry.npmjs.org",
+        "pypi.org",
+        "files.pythonhosted.org",
+        "mise.jdx.dev",
+        "mise-versions.jdx.dev",
+        "nodejs.org",
+        "binaries.soliditylang.org"
       ]
     },
     "credentials": {
@@ -85,6 +126,18 @@
         }
       ]
     }
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -z \"$CLAUDE_ENV_FILE\" ] || [ ! -S ~/.cache/agent-bus/bus ] || echo \"export DBUS_SESSION_BUS_ADDRESS=unix:path=$HOME/.cache/agent-bus/bus\" >> \"$CLAUDE_ENV_FILE\""
+          }
+        ]
+      }
+    ]
   },
   "theme": "auto",
   "switchModelsOnFlag": false,
