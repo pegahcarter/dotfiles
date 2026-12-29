@@ -7,6 +7,7 @@ Shell, Git, [mise](https://mise.jdx.dev), VS Code and coding agent configuration
 | `.bashrc` | Puts mise on `PATH` and activates it, and saves a long shell history after every command |
 | `.bash_aliases` | Shell aliases |
 | `.gitconfig` | GitHub login through `gh`, an include of `~/.gitconfig.local`, and a refusal to commit without a configured identity |
+| `.config/git/ignore` | Keeps `.env` files out of every repo, except `.env.example` |
 | `.claude/CLAUDE.md` | Global instructions for Claude Code |
 | `.claude/settings.json` | Claude Code settings: no commit or PR attribution; denied environment listing, secret file reads, printing the `gh` token, force pushes and admin PR merges; a prompt before deleting a repository or release, using `gh secret`, or editing agent instructions, settings, skills or the sync; sandbox rules (sandbox turned off); and the auto mode description of this setup |
 | `.claude/skills/add-dotfile/SKILL.md` | Skill: publish a new config file through this repo |
@@ -51,7 +52,7 @@ git clone https://github.com/pegahcarter/dotfiles.git ~/dotfiles
 Back up any existing files, then copy these into place:
 
 ```bash
-cd ~/dotfiles && cp -P --parents .bashrc .bash_aliases .gitconfig .claude/CLAUDE.md .claude/settings.json .claude/skills/add-dotfile/SKILL.md .claude/skills/after-merge/SKILL.md .claude/skills/check-dependents/SKILL.md .claude/skills/write-article/SKILL.md .claude/output-styles/carter.md .claude/skills/stop-slop/SKILL.md .claude/skills/stop-slop/LICENSE .claude/skills/stop-slop/references/examples.md .claude/skills/stop-slop/references/phrases.md .claude/skills/stop-slop/references/structures.md .agents/skills/add-dotfile .agents/skills/after-merge .agents/skills/check-dependents .agents/skills/write-article .agents/skills/stop-slop .codex/AGENTS.md .codex/rules/default.rules .config/mise/config.toml .config/mise/miserc.toml .config/mise/mise.lock '.config/Code - Insiders/User/settings.json' ~/
+cd ~/dotfiles && cp -P --parents .bashrc .bash_aliases .gitconfig .config/git/ignore .claude/CLAUDE.md .claude/settings.json .claude/skills/add-dotfile/SKILL.md .claude/skills/after-merge/SKILL.md .claude/skills/check-dependents/SKILL.md .claude/skills/write-article/SKILL.md .claude/output-styles/carter.md .claude/skills/stop-slop/SKILL.md .claude/skills/stop-slop/LICENSE .claude/skills/stop-slop/references/examples.md .claude/skills/stop-slop/references/phrases.md .claude/skills/stop-slop/references/structures.md .agents/skills/add-dotfile .agents/skills/after-merge .agents/skills/check-dependents .agents/skills/write-article .agents/skills/stop-slop .codex/AGENTS.md .codex/rules/default.rules .config/mise/config.toml .config/mise/miserc.toml .config/mise/mise.lock '.config/Code - Insiders/User/settings.json' ~/
 ```
 
 Install the tools:

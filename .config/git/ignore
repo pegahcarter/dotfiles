@@ -1,0 +1,4 @@
+# Applies to every repo on this machine. To commit a matching file on purpose, use git add -f.
+.env
+.env.*
+!.env.example
