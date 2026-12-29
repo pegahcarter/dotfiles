@@ -5,7 +5,7 @@ set -euo pipefail
 
 FILES=(
   .bashrc .bash_aliases .gitconfig .config/git/ignore
-  .agents/AGENTS.md .claude/CLAUDE.md .claude/settings.json .codex/rules/default.rules
+  .agents/AGENTS.md .claude/CLAUDE.md .claude/settings.json .codex/hooks.json .codex/rules/default.rules
   .claude/skills/add-dotfile/SKILL.md .claude/skills/after-merge/SKILL.md .claude/skills/check-dependents/SKILL.md
   .claude/skills/write-article/SKILL.md .claude/output-styles/carter.md
   .claude/skills/stop-slop/SKILL.md .claude/skills/stop-slop/LICENSE .claude/skills/stop-slop/references/examples.md

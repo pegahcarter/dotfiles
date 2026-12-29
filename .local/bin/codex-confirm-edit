@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Codex PreToolUse hook: ask before apply_patch touches a file on Claude Code's ask list.
+
+Codex has no ask-first rule for file edits, so the question is a desktop dialog. The paths are the
+Edit(...) entries of permissions.ask in Claude Code's settings, which keeps one list for both agents.
+Codex runs the edit if a hook fails with any status but 2, so every error here exits 2.
+Shell commands that write files are not checked.
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+
+HOME = os.path.expanduser("~")
+# DOTFILES_SYSTEM_ROOT replaces / in the tests.
+SETTINGS = (
+    os.environ.get("DOTFILES_SYSTEM_ROOT", "") + "/etc/claude-code/managed-settings.json",
+    HOME + "/.claude/settings.json",
+)
+# Shorter than the 600 seconds after which Codex gives up on the hook and runs the edit.
+DIALOG_SECONDS = 300
+HEADER = re.compile(r"^\s*\*\*\* (?:Add File|Update File|Delete File|Move to): (.+?)\s*$", re.M)
+
+
+def deny(reason):
+    print(reason, file=sys.stderr)
+    sys.exit(2)
+
+
+def to_regex(pattern):
+    if pattern.startswith("~/"):
+        pattern = HOME + pattern[1:]
+    elif pattern.startswith("//"):
+        pattern = pattern[1:]
+    else:
+        # Other anchors depend on where Claude Code runs. Any depth asks too often, never too rarely.
+        pattern = "/**/" + pattern.removeprefix("./").lstrip("/")
+    tokens = {"**/": "(?:.*/)?", "**": ".*", "*": "[^/]*", "?": "[^/]"}
+    parts = re.split(r"(\*\*/|\*\*|\*|\?)", pattern)
+    body = "".join(tokens.get(part, re.escape(part)) for part in parts)
+    return re.compile(body + "(?:/.*)?", re.S)
+
+
+def ask_rules():
+    rules = []
+    for path in SETTINGS:
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                rules += json.load(f).get("permissions", {}).get("ask", [])
+    found = [to_regex(r[5:-1]) for r in rules if r.startswith("Edit(") and r.endswith(")")]
+    if not found:
+        raise ValueError("no Edit rules in Claude Code's ask list")
+    return found
+
+
+def main():
+    call = json.load(sys.stdin)
+    paths = HEADER.findall(call["tool_input"]["command"])
+    if not paths:
+        raise ValueError("no file paths found in the patch")
+    rules = ask_rules()
+    hits = []
+    for path in paths:
+        full = os.path.normpath(os.path.join(call["cwd"], os.path.expanduser(path)))
+        # Either side of a symlink can be the protected one.
+        if any(r.fullmatch(p) for r in rules for p in (full, os.path.realpath(full))):
+            hits.append(full)
+    if not hits:
+        return
+    names = "\n".join(dict.fromkeys(hits))
+    answer = subprocess.run(
+        ["zenity", "--question", "--title=Codex", "--no-markup", "--default-cancel",
+         "--ok-label=Allow", "--cancel-label=Deny", f"--timeout={DIALOG_SECONDS}",
+         f"--text=Codex wants to edit:\n\n{names}"],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+    if answer.returncode != 0:
+        deny(f"The user did not approve editing:\n{names}\n"
+             "Do not make this change another way. Tell the user what you wanted to change.")
+
+
+try:
+    main()
+except Exception as error:
+    deny(f"codex-confirm-edit could not check this edit, so it was blocked: {error!r}")

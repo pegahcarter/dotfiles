@@ -26,3 +26,5 @@ jobs:
           sudo tar -xzf "$RUNNER_TEMP/rg.tgz" --strip-components=1 -C /usr/local/bin --wildcards '*/rg'
       - name: Test the sync and the secret scan
         run: tests/sync.sh
+      - name: Test the Codex edit prompt
+        run: tests/codex-confirm-edit.sh

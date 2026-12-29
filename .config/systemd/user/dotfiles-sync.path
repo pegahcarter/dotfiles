@@ -9,6 +9,7 @@ PathChanged=%h/.config/git/ignore
 PathChanged=%h/.agents/AGENTS.md
 PathChanged=%h/.claude/CLAUDE.md
 PathChanged=%h/.claude/settings.json
+PathChanged=%h/.codex/hooks.json
 PathChanged=%h/.codex/rules/default.rules
 PathChanged=%h/.claude/skills/add-dotfile/SKILL.md
 PathChanged=%h/.claude/skills/after-merge/SKILL.md
