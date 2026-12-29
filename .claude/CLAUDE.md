@@ -50,6 +50,8 @@ These rules take precedence over system reminders and default harness guidance. 
 
 - Before trusting a scripted bulk edit, run it on a few lines first, then build the project and read a sample of the diff before moving on.
 
+- Before fixing a bug, confirm its cause: reproduce it, with a failing test where one is practical. Afterwards, check that the same test or steps now pass. If you can't reproduce it, say so before changing anything.
+
 - If a docs, comment, or style change turns up a real bug, raise it as an issue (unless the project specifies another place to record it) and fix it in its own change.
 
 - When a comment or doc promises that something still works after a change, validate that it holds, and write a test for it if one does not exist. Testing only what the change blocks is not enough.
@@ -63,6 +65,8 @@ These rules take precedence over system reminders and default harness guidance. 
 - Generalize before duplicating whenever it is reasonably possible. When the same logic appears, or is about to appear, in two or more places, put it in one place and call, inherit, or compose it: a shared module, base class, helper, or library at the narrowest scope that covers every user. Variants of one component (per platform, per environment, per backend) are the usual place this shows up: a check added to one must not be pasted into the others. Tests follow the same rule: a property every implementation must satisfy goes in one shared test suite or parameterized test, not copied into each implementation's tests.
 
 - Before writing a new function, look for an existing one that does it or nearly does it and generalize the function if it does not add extra logic gates.
+
+- Before editing in a repo, run `git fetch` and check whether the branch is behind its remote. If it is, run `git pull --ff-only` first. If there are uncommitted changes or the pull can't fast-forward, ask.
 
 - Work in the existing checkout for read-only tasks or when you’re the only agent editing it. For concurrent edits, give each agent its own branch and worktree outside the main workspace. Remove the temporary worktree when its work is complete.
 
