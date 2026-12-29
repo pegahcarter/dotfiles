@@ -10,7 +10,7 @@ Shell, Git, [mise](https://mise.jdx.dev), VS Code and coding agent configuration
 | `.config/git/ignore` | Keeps `.env` files out of every repo, except `.env.example` |
 | `.agents/AGENTS.md` | Global instructions shared by Claude Code and Codex |
 | `.claude/CLAUDE.md` | Imports `.agents/AGENTS.md` and adds the rules that only apply to Claude Code |
-| `.claude/settings.json` | Claude Code settings: no commit or PR attribution; denied environment listing, secret file reads, printing the `gh` token, force pushes and admin PR merges; a prompt before deleting a repository or release, using `gh secret`, or editing agent instructions, settings, skills or the sync; sandbox rules (sandbox turned off); and the auto mode description of this setup |
+| `.claude/settings.json` | Claude Code settings: no commit or PR attribution; denied environment listing, secret file reads, printing the `gh` token, force pushes and admin PR merges; a prompt before deleting a repository or release, using `gh secret`, or editing agent instructions, settings, skills or the sync; every shell command run through `agent-sandbox`; and the auto mode description of this setup |
 | `.claude/skills/add-dotfile/SKILL.md` | Skill: publish a new config file through this repo |
 | `.claude/skills/after-merge/SKILL.md` | Skill: branch cleanup, sync and recap after a PR merge |
 | `.claude/skills/check-dependents/SKILL.md` | Skill: checklist for what depends on a change |
@@ -29,7 +29,9 @@ Shell, Git, [mise](https://mise.jdx.dev), VS Code and coding agent configuration
 | `.local/bin/dotfiles-sync` | Copies the synced files into this repo, commits and pushes |
 | `.local/bin/scan-sensitive` | Refuses files that look like they hold secrets or personal details |
 | `.local/bin/codex-confirm-edit` | Codex hook: shows a Yes/No dialog before Codex edits a file on Claude Code's ask list |
+| `.local/bin/agent-sandbox` | Runs each Claude Code shell command with the agent control files read-only |
 | `.config/systemd/user/dotfiles-sync.*` | Runs the sync on file changes and every 15 minutes; `dotfiles-sync.path` is the list of synced files |
+| `.config/systemd/user/agent-bus.service` | Lets sandboxed agents read the login keyring, which `gh` needs, and nothing else on the session bus |
 | `etc/claude-code/managed-settings.json` | Copy of `/etc/claude-code/managed-settings.json`: the root-owned Claude Code deny and ask rules |
 | `tests/` | Tests for the scripts; not copied to the home directory |
 | `.github/workflows/test.yml` | Runs the tests on GitHub |
@@ -46,7 +48,7 @@ Shell, Git, [mise](https://mise.jdx.dev), VS Code and coding agent configuration
 
 ## Set up on a machine
 
-Requires Linux with systemd, git, mise, GNU `ls` as `gnuls` (Ubuntu's `gnu-coreutils`), VS Code Insiders and push access to the repository. Clone to `~/dotfiles`, the path the service expects:
+Requires Linux with systemd, git, mise, GNU `ls` as `gnuls` (Ubuntu's `gnu-coreutils`), VS Code Insiders, `bubblewrap` and `xdg-dbus-proxy` for the agent sandbox, and push access to the repository. Clone to `~/dotfiles`, the path the service expects:
 
 ```bash
 git clone https://github.com/pegahcarter/dotfiles.git ~/dotfiles
@@ -80,6 +82,12 @@ git config --file ~/.gitconfig.local user.name "YOUR NAME"
 git config --file ~/.gitconfig.local user.email "YOUR EMAIL"
 ```
 
+Use HTTPS for GitHub remotes written as SSH, because the sandbox hides the SSH agent. This lives in `~/.gitconfig.local` because the scan reads the address as an email:
+
+```bash
+git config --file ~/.gitconfig.local url.https://github.com/.insteadOf git@github.com:
+```
+
 Log in to GitHub. The copied `.gitconfig` already uses this login, so skip `gh auth setup-git`:
 
 ```bash
@@ -95,7 +103,7 @@ git -C ~/dotfiles config user.email "ID+USERNAME@users.noreply.github.com"
 Link the scripts:
 
 ```bash
-mkdir -p ~/.local/bin && ln -s ~/dotfiles/.local/bin/{codex-confirm-edit,dotfiles-sync,scan-sensitive} ~/.local/bin/
+mkdir -p ~/.local/bin && ln -s ~/dotfiles/.local/bin/{agent-sandbox,codex-confirm-edit,dotfiles-sync,scan-sensitive} ~/.local/bin/
 ```
 
 Start the sync:
@@ -104,11 +112,68 @@ Start the sync:
 systemctl --user link ~/dotfiles/.config/systemd/user/dotfiles-sync.service && systemctl --user enable --now ~/dotfiles/.config/systemd/user/dotfiles-sync.{path,timer}
 ```
 
+Start the keyring filter for sandboxed agents:
+
+```bash
+systemctl --user enable --now ~/dotfiles/.config/systemd/user/agent-bus.service
+```
+
 ## Ask before editing agent files
 
 Claude Code asks before editing the `Edit(...)` paths in `permissions.ask`: `CLAUDE.md` and `AGENTS.md` in any project, and the agent settings, skills and sync files listed there. Codex has no such rule for file edits, so `codex-confirm-edit` reads the same list and asks in a dialog, which needs `zenity`. No answer within five minutes, or any error in the script, blocks the edit.
 
-Codex skips a new or changed hook until you trust it: run `codex`, then `/hooks`. Neither agent's rules reliably catch a shell command that writes to these files.
+Codex skips a new or changed hook until you trust it: run `codex`, then `/hooks`. These prompts cover the edit tools. The sandbox covers shell commands.
+
+## Sandbox
+
+Shell commands from both agents can write to the home directory and `/tmp`, except the agent instructions, settings, skills, sync files, shell startup files and Git config, which are read-only. `/run/user` is hidden, because a command that reaches systemd there can start a process outside the sandbox. `gh` and `git` sign in through `agent-bus`.
+
+What it does not cover:
+
+- A `CLAUDE.md` or `AGENTS.md` inside a project. Mounts need a fixed path, so they cannot match a file name at any depth.
+- For Claude Code, a control file that does not exist yet, such as `~/.claude/settings.local.json`.
+- Tools that do not run as an agent's shell command, such as the desktop app's Terminal panel, which Claude Code asks before using.
+- Other keyring entries. An agent that can read the `gh` login can read those too.
+
+It stops mistakes and simple workarounds. Do not rely on it against a hostile program.
+
+`systemctl` and `dotfiles-sync` fail inside it, so run those in a terminal.
+
+Claude Code runs `agent-sandbox` because `.claude/settings.json` sets `CLAUDE_CODE_SHELL_PREFIX` to it. If the script or `bwrap` is missing, every shell command fails. Claude Code's built-in sandbox stays off, because it locks `.git/config` and `.git/worktrees` and leaves placeholder files in the working directory.
+
+Codex uses its own sandbox, set in `~/.codex/config.toml`, which is not published because it holds machine state. Remove `sandbox_mode` from it, since that setting overrides profiles, put `default_permissions = "guarded"` above the first table, and add:
+
+```toml
+[permissions.guarded.network]
+enabled = true
+
+[permissions.guarded.filesystem]
+"/" = "read"
+"/run/user" = "deny"
+"/tmp" = "write"
+"~/" = "write"
+"~/.agents" = "read"
+"~/.bash_aliases" = "read"
+"~/.bashrc" = "read"
+"~/.claude" = "read"
+"~/.codex" = "read"
+"~/.config/systemd/user" = "read"
+"~/.gitconfig" = "read"
+"~/.gitconfig.local" = "read"
+"~/.local/bin" = "read"
+"~/.profile" = "read"
+"~/.ssh" = "read"
+"~/dotfiles/.agents" = "read"
+"~/dotfiles/.claude" = "read"
+"~/dotfiles/.codex" = "read"
+"~/dotfiles/.config" = "read"
+"~/dotfiles/.git/config" = "read"
+"~/dotfiles/.git/hooks" = "read"
+"~/dotfiles/.local" = "read"
+
+[shell_environment_policy.set]
+DBUS_SESSION_BUS_ADDRESS = "unix:path=/home/YOU/.cache/agent-bus/bus"
+```
 
 ## Managed Claude Code settings
 
@@ -140,6 +205,12 @@ The Codex edit prompt:
 
 ```bash
 ~/dotfiles/tests/codex-confirm-edit.sh
+```
+
+The Claude Code sandbox, which also needs `bwrap`:
+
+```bash
+~/dotfiles/tests/agent-sandbox.sh
 ```
 
 ## Check on it

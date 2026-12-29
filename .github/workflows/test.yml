@@ -28,3 +28,9 @@ jobs:
         run: tests/sync.sh
       - name: Test the Codex edit prompt
         run: tests/codex-confirm-edit.sh
+      - name: Install bwrap and allow it to create user namespaces
+        run: |
+          sudo apt-get install -y -qq bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Test the Claude Code sandbox
+        run: tests/agent-sandbox.sh

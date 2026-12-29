@@ -4,7 +4,7 @@
 Codex has no ask-first rule for file edits, so the question is a desktop dialog. The paths are the
 Edit(...) entries of permissions.ask in Claude Code's settings, which keeps one list for both agents.
 Codex runs the edit if a hook fails with any status but 2, so every error here exits 2.
-Shell commands that write files are not checked.
+Shell commands are not checked here. The sandbox profile in ~/.codex/config.toml covers them.
 """
 import json
 import os

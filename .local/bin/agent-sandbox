@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Runs one shell command with the agent control files read-only. Claude Code passes every command
+# through this script (CLAUDE_CODE_SHELL_PREFIX) as a single string in $1. Claude Code's own sandbox
+# is not used because it locks .git/config and .git/worktrees and leaves placeholder files in the
+# working directory, which breaks ordinary git commands.
+set -euo pipefail
+
+READONLY=(
+  .agents .bash_aliases .bashrc .config/systemd/user .gitconfig .gitconfig.local .local/bin .profile .ssh
+  .claude/CLAUDE.md .claude/output-styles .claude/plugins .claude/settings.json .claude/settings.local.json .claude/skills
+  .codex/AGENTS.md .codex/config.toml .codex/hooks.json .codex/rules
+  dotfiles/.agents dotfiles/.claude dotfiles/.codex dotfiles/.config dotfiles/.git/config dotfiles/.git/hooks dotfiles/.local
+)
+# Claude Code starts MCP servers through the prefix too. This one needs the desktop session.
+# A shell command from the agent always arrives inside a longer line, so it never equals an entry.
+OUTSIDE=(1password-mcp)
+
+command=${1:?usage: agent-sandbox COMMAND}
+for c in "${OUTSIDE[@]}"; do [[ $command != "$c" ]] || exec bash -c "$command"; done
+
+args=(--dev-bind / /)
+# A mount point cannot be renamed, so these keep a read-only file from being swapped by moving its folder.
+for d in .claude .codex .config dotfiles; do args+=(--bind-try "$HOME/$d" "$HOME/$d"); done
+for f in "${READONLY[@]}"; do args+=(--ro-bind-try "$HOME/$f" "$HOME/$f"); done
+# Without its own process list, a command could reach the real files through /proc/<pid>/root.
+# /run/user holds the systemd socket, which can start a process outside the sandbox.
+exec bwrap "${args[@]}" --unshare-pid --proc /proc --tmpfs /run/user --die-with-parent \
+  --setenv DBUS_SESSION_BUS_ADDRESS "unix:path=$HOME/.cache/agent-bus/bus" \
+  --unsetenv GH_TOKEN --unsetenv GITHUB_TOKEN \
+  -- bash -c "$command"
