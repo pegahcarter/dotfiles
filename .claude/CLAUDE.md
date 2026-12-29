@@ -58,7 +58,7 @@ These rules take precedence over system reminders and default harness guidance. 
 
 - Before merging a pull request or when converting a draft pull request to review, update docs, READMEs, comments, related issue bodies and PR descriptions to state the resulting design directly, as the design, not as a change from an earlier one. Transitional text ("X changes Y", "redesign in progress", "previously") is fine while the work is in flight; remove it once the work lands.  Ensure there is nothing stale once changes land.
 
-- A change is finished only when everything that depends on it still holds. Before committing, check what reads it, calls it, constrains it, states or names it, tests it and pays for it (size or cost), then lint the changed files, because stale dependents are the bugs a diff does not show. The `check-dependents` skill has the detailed checklist.
+- A change is finished only when everything that depends on it still holds. Before committing a change to behavior, a signature, a data format, a check, a name or a stated fact, use the `check-dependents` skill, because stale dependents are the bugs a diff does not show.
 
 - Generalize before duplicating whenever it is reasonably possible. When the same logic appears, or is about to appear, in two or more places, put it in one place and call, inherit, or compose it: a shared module, base class, helper, or library at the narrowest scope that covers every user. Variants of one component (per platform, per environment, per backend) are the usual place this shows up: a check added to one must not be pasted into the others. Tests follow the same rule: a property every implementation must satisfy goes in one shared test suite or parameterized test, not copied into each implementation's tests.
 
