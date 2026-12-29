@@ -1,4 +1,22 @@
 {
+  "env": {
+    "CLAUDE_CODE_SHELL_PREFIX": "/usr/local/bin/agent-sandbox",
+    "BASH_ENV": "",
+    "ENV": "",
+    "LD_AUDIT": "",
+    "LD_LIBRARY_PATH": "",
+    "LD_PRELOAD": "",
+    "NODE_OPTIONS": ""
+  },
+  "apiKeyHelper": "",
+  "awsAuthRefresh": "",
+  "awsCredentialExport": "",
+  "customHeadersHelper": "",
+  "gcpAuthRefresh": "",
+  "otelHeadersHelper": "",
+  "strictPluginOnlyCustomization": [
+    "hooks"
+  ],
   "permissions": {
     "deny": [
       "Bash(env)",
