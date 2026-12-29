@@ -73,7 +73,7 @@ These rules take precedence over system reminders and default harness guidance. 
 - PR: prefer fix/rewrite then merge, not close + duplicate direct commit.
 
 - "Send it" is approval to proceed, in every relevant repo in the discussion. If I'm answering a question you asked, it confirms whatever you asked. If you gave options or a recommendation, it means take your recommended option, or the one you said you'd use. Otherwise it means proceed with the current context: do the changes it implies, and commit and push as needed. In a cloud session, when the work is files on my laptop, commit and push from a Remote Control session in that folder, committing only the files this task changed. If the work has no branch and PR yet, create both from the default branch and never commit to the default branch. If it already has a branch or an open PR, commit to that branch and push, and do not create another branch or PR. Never force-push. Never merge on "send it".
-- "Full send" means send it, then merge the PR, delete the residual branch and workspace (remote and local), and sync to the head (check out the default branch and pull the latest remote head).
+- "Full send" means send it, turn on Auto-fix for the PR (where the app allows it), and merge only after all CI checks pass. If a check fails, fix it on the PR's branch and wait for CI again. After the merge, delete the residual branch and workspace (remote and local), and sync to the head (check out the default branch and pull the latest remote head).
 
 - After any PR merge, use the `after-merge` skill: it deletes the merged branch (remote and local), syncs the target branch and recaps the work. Retarget open PRs based on a branch before deleting it, because GitHub closes them otherwise.
 
