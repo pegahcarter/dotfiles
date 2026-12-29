@@ -6,6 +6,7 @@ PathChanged=%h/.bashrc
 PathChanged=%h/.bash_aliases
 PathChanged=%h/.gitconfig
 PathChanged=%h/.config/git/ignore
+PathChanged=%h/.agents/AGENTS.md
 PathChanged=%h/.claude/CLAUDE.md
 PathChanged=%h/.claude/settings.json
 PathChanged=%h/.codex/rules/default.rules
