@@ -37,7 +37,7 @@ Shell, Git, [mise](https://mise.jdx.dev), VS Code and coding agent configuration
 - If the scan matches, nothing is committed and a desktop notification appears. The scan is a pattern list and cannot recognise every secret. It skips the product name `1password`, so a credential keyed `1password` is not caught.
 - Personal Git settings belong in `~/.gitconfig.local`, which is not synced.
 - It pushes all unpushed commits on `main`. If GitHub has commits this machine lacks, the push fails until you run `git pull --rebase`.
-- Changes to the scripts, units, tests, the `AGENTS.md` and skill symlinks and this README are committed by hand.
+- Changes to the scripts, units, tests, the `AGENTS.md` and skill symlinks, `LICENSE` and this README are committed by hand.
 
 ## Set up on a machine
 
@@ -132,3 +132,7 @@ systemctl --user status dotfiles-sync.path dotfiles-sync.timer
 ```bash
 journalctl --user -u dotfiles-sync
 ```
+
+## License
+
+[MIT](LICENSE). `stop-slop` is Hardik Pandya's work under [its own MIT license](.claude/skills/stop-slop/LICENSE).
