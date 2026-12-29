@@ -3,23 +3,6 @@
 # One-way: the live files are the source of truth and nothing is written outside the repository.
 set -euo pipefail
 
-FILES=(
-  .bashrc .bash_aliases .gitconfig .config/git/ignore
-  .agents/AGENTS.md .claude/CLAUDE.md .claude/settings.json .codex/hooks.json .codex/rules/default.rules
-  .claude/skills/add-dotfile/SKILL.md .claude/skills/after-merge/SKILL.md .claude/skills/check-dependents/SKILL.md
-  .claude/skills/write-article/SKILL.md .claude/output-styles/carter.md
-  .claude/skills/stop-slop/SKILL.md .claude/skills/stop-slop/LICENSE .claude/skills/stop-slop/references/examples.md
-  .claude/skills/stop-slop/references/phrases.md .claude/skills/stop-slop/references/structures.md
-  .config/mise/config.toml .config/mise/miserc.toml .config/mise/mise.lock
-  '.config/Code - Insiders/User/settings.json'
-)
-# Root-owned, relative to /. DOTFILES_SYSTEM_ROOT replaces / in the tests.
-SYSTEM_FILES=(
-  etc/claude-code/managed-settings.json
-)
-# Generated from the editor, so it exists only in the repository.
-EXTENSIONS='.config/Code - Insiders/User/extensions.txt'
-PUBLISH=("${FILES[@]}" "${SYSTEM_FILES[@]}" "$EXTENSIONS")
 repo=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)
 
 fail() {
@@ -27,6 +10,20 @@ fail() {
   notify-send --urgency=critical 'dotfiles sync failed' "$1" 2> /dev/null || true
   exit 1
 }
+
+# The PathChanged entries are the only list of synced files: %h/ is the home directory, and a
+# path from / is a system file. DOTFILES_SYSTEM_ROOT replaces / in the tests.
+unit="$repo/.config/systemd/user/dotfiles-sync.path"
+mapfile -t FILES < <(sed -n 's|^PathChanged=%h/||p' "$unit")
+mapfile -t SYSTEM_FILES < <(sed -n 's|^PathChanged=/||p' "$unit")
+(( ${#FILES[@]} )) || fail "no files listed in $unit"
+if [[ ${1:-} == --list ]]; then
+  printf '%s\n' "${FILES[@]}" "${SYSTEM_FILES[@]/#//}"
+  exit
+fi
+# Generated from the editor, so it exists only in the repository.
+EXTENSIONS='.config/Code - Insiders/User/extensions.txt'
+PUBLISH=("${FILES[@]}" "${SYSTEM_FILES[@]}" "$EXTENSIONS")
 
 cd "$repo"
 exec 9> .git/dotfiles-sync.lock

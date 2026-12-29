@@ -29,14 +29,14 @@ Shell, Git, [mise](https://mise.jdx.dev), VS Code and coding agent configuration
 | `.local/bin/dotfiles-sync` | Copies the synced files into this repo, commits and pushes |
 | `.local/bin/scan-sensitive` | Refuses files that look like they hold secrets or personal details |
 | `.local/bin/codex-confirm-edit` | Codex hook: shows a Yes/No dialog before Codex edits a file on Claude Code's ask list |
-| `.config/systemd/user/dotfiles-sync.*` | Runs the sync on file changes and every 15 minutes |
+| `.config/systemd/user/dotfiles-sync.*` | Runs the sync on file changes and every 15 minutes; `dotfiles-sync.path` is the list of synced files |
 | `etc/claude-code/managed-settings.json` | Copy of `/etc/claude-code/managed-settings.json`: the root-owned Claude Code deny and ask rules |
 | `tests/` | Tests for the scripts; not copied to the home directory |
 | `.github/workflows/test.yml` | Runs the tests on GitHub |
 
 ## How the sync behaves
 
-- The synced files are the ones listed in `FILES` (from the home directory) and `SYSTEM_FILES` (from `/`) in `dotfiles-sync`. The extension list is generated from `code-insiders` on each run.
+- The synced files are the `PathChanged` entries in `dotfiles-sync.path`, so every watched file is also published. The one exception is VS Code's `extensions.json`, a `PathModified` entry that only triggers a run. The extension list is generated from `code-insiders` on each run.
 - It is one-way. The live files are the source of truth, so edit those, not the copies here.
 - Any change to a synced file is published, including `mise use`, `mise upgrade`, `git config --global` and hand edits.
 - If the scan matches, nothing is committed and a desktop notification appears. The scan is a pattern list and cannot recognise every secret. It skips the product name `1password`, so a credential keyed `1password` is not caught.
@@ -52,10 +52,10 @@ Requires Linux with systemd, git, mise, GNU `ls` as `gnuls` (Ubuntu's `gnu-coreu
 git clone https://github.com/pegahcarter/dotfiles.git ~/dotfiles
 ```
 
-Back up any existing files, then copy these into place:
+Back up any existing copies of the synced files (`~/dotfiles/.local/bin/dotfiles-sync --list` prints them), `~/.agents/skills` and `~/.codex/AGENTS.md`, then copy the repository's versions into place:
 
 ```bash
-cd ~/dotfiles && cp -P --parents .bashrc .bash_aliases .gitconfig .config/git/ignore .agents/AGENTS.md .claude/CLAUDE.md .claude/settings.json .claude/skills/add-dotfile/SKILL.md .claude/skills/after-merge/SKILL.md .claude/skills/check-dependents/SKILL.md .claude/skills/write-article/SKILL.md .claude/output-styles/carter.md .claude/skills/stop-slop/SKILL.md .claude/skills/stop-slop/LICENSE .claude/skills/stop-slop/references/examples.md .claude/skills/stop-slop/references/phrases.md .claude/skills/stop-slop/references/structures.md .agents/skills/add-dotfile .agents/skills/after-merge .agents/skills/check-dependents .agents/skills/write-article .agents/skills/stop-slop .codex/AGENTS.md .codex/hooks.json .codex/rules/default.rules .config/mise/config.toml .config/mise/miserc.toml .config/mise/mise.lock '.config/Code - Insiders/User/settings.json' ~/
+cd ~/dotfiles && { .local/bin/dotfiles-sync --list | grep -v '^/'; git ls-files .agents/skills .codex/AGENTS.md; } | xargs -d '\n' cp -P --parents -t ~/
 ```
 
 Install the tools:

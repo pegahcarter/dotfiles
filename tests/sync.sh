@@ -3,8 +3,9 @@
 # local bare remote. Home files are seeded from the repository copies; nothing is pushed.
 . "$(dirname "$(readlink -f "$0")")/lib.bash"
 
-eval "$(sed -n '/^FILES=(/,/^)/p' "$src/.local/bin/dotfiles-sync")"
-eval "$(sed -n '/^SYSTEM_FILES=(/,/^)/p' "$src/.local/bin/dotfiles-sync")"
+list=$("$src/.local/bin/dotfiles-sync" --list) || exit 1
+mapfile -t FILES < <(grep -v '^/' <<< "$list")
+mapfile -t SYSTEM_FILES < <(sed -n 's|^/||p' <<< "$list")
 eval "$(grep '^EXTENSIONS=' "$src/.local/bin/dotfiles-sync")"
 
 mkdir -p "$T/broken" "$T/home" "$T/system" "$T/repo"
@@ -103,6 +104,19 @@ head_() { git -C "$T/repo" rev-parse HEAD; }
 remote_() { git -C "$T/remote.git" rev-parse main; }
 config="$T/home/.config/mise/config.toml"
 
+check "watch-only file is not published" "grep -q '^PathModified=%h/.vscode-insiders/' .config/systemd/user/dotfiles-sync.path && ! grep -q vscode-insiders <<< \"\$list\""
+
+# The README's setup command, run as written against an empty home directory.
+mkdir "$T/setup"
+ln -s "$T/repo" "$T/setup/dotfiles"
+setup=$(grep '^cd ~/dotfiles && .*dotfiles-sync --list' README.md)
+(HOME="$T/setup" bash -c "$setup"); rc=$?
+missing=0
+for f in "${FILES[@]}"; do cmp -s "$f" "$T/setup/$f" || missing=$((missing + 1)); done
+check "setup command copies every home file" "[ $rc -eq 0 ] && [ $missing -eq 0 ]"
+check "setup command keeps the Codex links" "[ -L '$T/setup/.codex/AGENTS.md' ] && [ '$T/setup/.agents/skills/add-dotfile/SKILL.md' -ef '$T/setup/.claude/skills/add-dotfile/SKILL.md' ]"
+check "setup command leaves system files out" "[ ! -e '$T/setup/etc' ]"
+
 a=$(head_); run; rc=$?
 check "no change: success, no commit" "[ $rc -eq 0 ] && [ $(head_) = $a ]"
 
@@ -156,6 +170,11 @@ a=$(head_); : > "$T/extensions"; run; rc=$?
 check "empty extension list: refused, list kept" "[ $rc -ne 0 ] && [ $(head_) = $a ] && grep -qx 'pub.two@2.0.0' '$EXTENSIONS'"
 echo 'pub.one@1.0.0' > "$T/extensions"; echo 1 > "$T/ext_rc"; run; rc=$?
 check "failed extension listing: refused" "[ $rc -ne 0 ] && [ $(head_) = $a ]"
+
+echo 0 > "$T/ext_rc"
+echo '# unlisted' >> "$config"
+sed -i '/^PathChanged=%h/d' .config/systemd/user/dotfiles-sync.path; run; rc=$?
+check "empty file list: refused" "[ $rc -ne 0 ] && [ $(head_) = $a ]"
 
 check "no staging copy left behind" "! compgen -G '$T/repo/.git/staging.*' > /dev/null"
 

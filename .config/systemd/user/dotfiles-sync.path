@@ -2,6 +2,7 @@
 Description=Watch synced dotfiles for changes
 
 [Path]
+# dotfiles-sync publishes every PathChanged file to the public repository.
 PathChanged=%h/.bashrc
 PathChanged=%h/.bash_aliases
 PathChanged=%h/.gitconfig
@@ -26,8 +27,8 @@ PathChanged=%h/.config/mise/miserc.toml
 PathChanged=%h/.config/mise/mise.lock
 PathChanged=%h/.config/Code - Insiders/User/settings.json
 PathChanged=/etc/claude-code/managed-settings.json
-# Rewritten when an extension is installed, removed or updated.
-PathChanged=%h/.vscode-insiders/extensions/extensions.json
+# Watched but not published: rewritten when an extension is installed, removed or updated.
+PathModified=%h/.vscode-insiders/extensions/extensions.json
 
 [Install]
 WantedBy=default.target
