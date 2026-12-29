@@ -12,5 +12,5 @@ description: Publish a new config file through the public ~/dotfiles repo. Use w
    A personal skill also gets a relative symlink at `.agents/skills/<name>` pointing to `../../.claude/skills/<name>`, in both the home directory and the repo, so Codex loads it.
 3. Add a table row to `~/dotfiles/README.md`.
 4. Commit those edits on `main` and push. This repo takes no branch or PR, and must stay on `main`.
-5. Run `systemctl --user daemon-reload`, then `systemctl --user restart dotfiles-sync.path`, then `dotfiles-sync`.
+5. Give the user these to run, because the sandbox blocks them from a shell command: `systemctl --user daemon-reload`, then `systemctl --user restart dotfiles-sync.path`, then `dotfiles-sync`. The same goes for creating the symlinks in step 2.
 6. Confirm the file is on GitHub.
