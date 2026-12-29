@@ -22,7 +22,7 @@
       "Read(~/.ssh/**)"
     ],
     "ask": [
-      "Bash(dangerouslyDisableSandbox:true)",
+      "mcp__terminal__run_in_terminal",
       "Bash(gh release delete *)",
       "Bash(gh repo delete *)",
       "Bash(gh secret *)",
