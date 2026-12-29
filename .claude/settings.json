@@ -22,6 +22,7 @@
       "Read(~/.ssh/**)"
     ],
     "ask": [
+      "Bash(dangerouslyDisableSandbox:true)",
       "Bash(gh release delete *)",
       "Bash(gh repo delete *)",
       "Bash(gh secret *)",
@@ -36,7 +37,7 @@
       "Edit(~/.codex/config.toml)",
       "Edit(~/.codex/hooks.json)",
       "Edit(~/.codex/rules/**)",
-      "Edit(~/.config/systemd/user/dotfiles-sync.*)",
+      "Edit(~/.config/systemd/user/**)",
       "Edit(~/dotfiles/.config/systemd/user/**)",
       "Edit(~/dotfiles/.local/bin/**)"
     ],
