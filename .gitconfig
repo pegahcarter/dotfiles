@@ -4,5 +4,8 @@
 [credential "https://gist.github.com"]
 	helper = 
 	helper = !~/.local/share/mise/shims/gh auth git-credential
+# Fail a commit when no identity is configured, instead of guessing one from the hostname.
+[user]
+	useConfigOnly = true
 [include]
 	path = ~/.gitconfig.local
