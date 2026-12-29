@@ -132,7 +132,7 @@ What it does not cover:
 
 - A `CLAUDE.md` or `AGENTS.md` inside a project. Mounts need a fixed path, so they cannot match a file name at any depth.
 - For Claude Code, a control file that does not exist yet, such as `~/.claude/settings.local.json`.
-- Tools that do not run as an agent's shell command, such as the desktop app's Terminal panel, which Claude Code asks before using.
+- Tools that do not run as an agent's shell command, such as the desktop app's Terminal panel.
 - Other keyring entries. An agent that can read the `gh` login can read those too.
 
 It stops mistakes and simple workarounds. Do not rely on it against a hostile program.

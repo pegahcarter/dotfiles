@@ -40,8 +40,8 @@ for d in .agents .claude .codex .config dotfiles; do
   run "mv ~/$d ~/$d.moved"
   check "cannot swap by renaming: $d" "[ $rc -ne 0 ] && [ -d '$HOME/$d' ]"
 done
-run 'for p in /proc/[0-9]*; do ( echo changed > "$p/root$HOME/.agents/file" ) 2> /dev/null; done; true'
-check "no way out through /proc" "grep -qx original '$HOME/.agents/file'"
+run "kill -0 $$"
+check "cannot signal programs outside" "[ $rc -ne 0 ]"
 run 'ls -A /run/user'
 check "systemd and desktop sockets hidden" "[ $rc -eq 0 ] && [ -z '$out' ]"
 run 'echo "$DBUS_SESSION_BUS_ADDRESS"'

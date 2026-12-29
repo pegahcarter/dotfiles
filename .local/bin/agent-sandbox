@@ -22,7 +22,7 @@ args=(--dev-bind / /)
 # A mount point cannot be renamed, so these keep a read-only file from being swapped by moving its folder.
 for d in .claude .codex .config dotfiles; do args+=(--bind-try "$HOME/$d" "$HOME/$d"); done
 for f in "${READONLY[@]}"; do args+=(--ro-bind-try "$HOME/$f" "$HOME/$f"); done
-# Without its own process list, a command could reach the real files through /proc/<pid>/root.
+# A private process list keeps a command from stopping or signalling programs outside the sandbox.
 # /run/user holds the systemd socket, which can start a process outside the sandbox.
 exec bwrap "${args[@]}" --unshare-pid --proc /proc --tmpfs /run/user --die-with-parent \
   --setenv DBUS_SESSION_BUS_ADDRESS "unix:path=$HOME/.cache/agent-bus/bus" \
