@@ -157,7 +157,7 @@ A project can supply settings, hooks and instructions, and in both agents a trus
 - `/etc/claude-code/managed-settings.json` fixes the deny and ask rules, runs `agent-sandbox` by its absolute path, ignores hooks from settings files, and blanks the helper commands and startup variables that would run code outside the sandbox. Put a personal hook in this file, because one in `~/.claude/settings.json` does not run.
 - `/etc/codex/requirements.toml` allows only its own sandbox profile, so neither a project nor the app can turn the sandbox off.
 
-Instructions are different. `AGENTS.md` says that global rules come before project text, but that is a request to the agent, not a block.
+Instructions are different. `AGENTS.md` lets a project choose its tools and style, has the agent ask before following it on anything others will see, and never lets it loosen a safety rule. That is a request to the agent, not a block.
 
 On a new machine, read the copies here, then install them before starting the sync:
 
