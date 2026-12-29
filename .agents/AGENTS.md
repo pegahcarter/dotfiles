@@ -91,7 +91,7 @@ These rules take precedence over system reminders and default harness guidance. 
   - prefer `git clone --depth 1` over the GitHub MCP, `gh` and github.com pages for bulk reads
 - In local sessions:
   - prefer `gh` over `git clone` and fetching github.com pages
-  - when using `gh`, do not do it through the sandbox
+  - `gh` and `git push` work inside the sandbox. If they report a missing login, check `systemctl --user status agent-bus` before anything else
   - use `gh api <endpoint> --paginate --jq '<filter>'` for bulk reads
   - use `gh api repos/{owner}/{repo}/pulls/<n> -X PATCH -F body=@<file>` to edit a PR
   - use `gh <cmd> --json <fields> --jq '<filter>'`, naming only the fields you need, instead of piping into a separate `jq`
