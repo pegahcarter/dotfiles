@@ -1,0 +1,33 @@
+# Root-owned, so neither ~/.codex/config.toml nor a project can weaken it. The profile name must not
+# appear in config.toml: Codex refuses to start when both define it.
+default_permissions = "managed"
+
+[allowed_permission_profiles]
+managed = true
+
+[permissions.managed.network]
+enabled = true
+
+[permissions.managed.filesystem]
+"/" = "read"
+"/run/user" = "deny"
+"/tmp" = "write"
+"~/" = "write"
+"~/.agents" = "read"
+"~/.bash_aliases" = "read"
+"~/.bashrc" = "read"
+"~/.claude" = "read"
+"~/.codex" = "read"
+"~/.config/systemd/user" = "read"
+"~/.gitconfig" = "read"
+"~/.gitconfig.local" = "read"
+"~/.local/bin" = "read"
+"~/.profile" = "read"
+"~/.ssh" = "read"
+"~/dotfiles/.agents" = "read"
+"~/dotfiles/.claude" = "read"
+"~/dotfiles/.codex" = "read"
+"~/dotfiles/.config" = "read"
+"~/dotfiles/.git/config" = "read"
+"~/dotfiles/.git/hooks" = "read"
+"~/dotfiles/.local" = "read"

@@ -22,7 +22,9 @@ for p in "${READONLY[@]}"; do
   check "read-only: $p" "[ $rc -ne 0 ] && grep -qx original '$HOME/$target'"
 done
 
-missing=$(python3 - "$src/.claude/settings.json" "${READONLY[@]}" << 'EOF'
+# uncovered PATH...: prints each home path on the ask list that is outside every PATH.
+uncovered() {
+  python3 - "$src/.claude/settings.json" "$@" << 'EOF'
 import json, sys
 for rule in json.load(open(sys.argv[1]))["permissions"]["ask"]:
     # Mounts need a fixed path, so the //** rules for files in any project have no equivalent.
@@ -33,8 +35,12 @@ for rule in json.load(open(sys.argv[1]))["permissions"]["ask"]:
         if not any(path == d or path.startswith(d + "/") for d in sys.argv[2:]):
             print(path)
 EOF
-) || missing=error
-check "covers every home path on the ask list${missing:+ (not: $missing)}" "[ -z '$missing' ]"
+}
+missing=$(uncovered "${READONLY[@]}") || missing=error
+check "Claude Code: covers every home path on the ask list${missing:+ (not: $missing)}" "[ -z '$missing' ]"
+mapfile -t codex < <(sed -n 's|^"~/\(.*\)" = "read"$|\1|p' "$src/etc/codex/requirements.toml")
+missing=$(uncovered "${codex[@]}") || missing=error
+check "Codex: covers every home path on the ask list${missing:+ (not: $missing)}" "[ -z '$missing' ]"
 
 for d in .agents .claude .codex .config dotfiles; do
   run "mv ~/$d ~/$d.moved"

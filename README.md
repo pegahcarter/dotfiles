@@ -32,7 +32,8 @@ Shell, Git, [mise](https://mise.jdx.dev), VS Code and coding agent configuration
 | `.local/bin/agent-sandbox` | Runs each Claude Code shell command with the agent control files read-only |
 | `.config/systemd/user/dotfiles-sync.*` | Runs the sync on file changes and every 15 minutes; `dotfiles-sync.path` is the list of synced files |
 | `.config/systemd/user/agent-bus.service` | Lets sandboxed agents read the login keyring, which `gh` needs, and nothing else on the session bus |
-| `etc/claude-code/managed-settings.json` | Copy of `/etc/claude-code/managed-settings.json`: the root-owned Claude Code deny and ask rules |
+| `etc/claude-code/managed-settings.json` | Copy of `/etc/claude-code/managed-settings.json`: the root-owned Claude Code deny and ask rules, and the settings that stop a project running code outside the sandbox |
+| `etc/codex/requirements.toml` | Copy of `/etc/codex/requirements.toml`: the root-owned Codex sandbox profile |
 | `tests/` | Tests for the scripts; not copied to the home directory |
 | `.github/workflows/test.yml` | Runs the tests on GitHub |
 
@@ -133,61 +134,46 @@ What it does not cover:
 - A `CLAUDE.md` or `AGENTS.md` inside a project. Mounts need a fixed path, so they cannot match a file name at any depth.
 - For Claude Code, a control file that does not exist yet, such as `~/.claude/settings.local.json`.
 - Tools that do not run as an agent's shell command, such as the desktop app's Terminal panel.
+- MCP servers that a trusted project defines for Codex, which start outside the sandbox. Trust only repositories you have read.
 - Other keyring entries. An agent that can read the `gh` login can read those too.
 
 It stops mistakes and simple workarounds. Do not rely on it against a hostile program.
 
 `systemctl` and `dotfiles-sync` fail inside it, so run those in a terminal.
 
-Claude Code runs `agent-sandbox` because `.claude/settings.json` sets `CLAUDE_CODE_SHELL_PREFIX` to it. If the script or `bwrap` is missing, every shell command fails. Claude Code's built-in sandbox stays off, because it locks `.git/config` and `.git/worktrees` and leaves placeholder files in the working directory.
+Claude Code runs `agent-sandbox` because `CLAUDE_CODE_SHELL_PREFIX` is set to it. If the script or `bwrap` is missing, every shell command fails. Claude Code's built-in sandbox stays off, because it locks `.git/config` and `.git/worktrees` and leaves placeholder files in the working directory.
 
-Codex uses its own sandbox, set in `~/.codex/config.toml`, which is not published because it holds machine state. Remove `sandbox_mode` from it, since that setting overrides profiles, put `default_permissions = "guarded"` above the first table, and add:
+Codex uses its own sandbox, with the profile in `etc/codex/requirements.toml`. Point it at the keyring filter in `~/.codex/config.toml`, which is not published because it holds machine state:
 
 ```toml
-[permissions.guarded.network]
-enabled = true
-
-[permissions.guarded.filesystem]
-"/" = "read"
-"/run/user" = "deny"
-"/tmp" = "write"
-"~/" = "write"
-"~/.agents" = "read"
-"~/.bash_aliases" = "read"
-"~/.bashrc" = "read"
-"~/.claude" = "read"
-"~/.codex" = "read"
-"~/.config/systemd/user" = "read"
-"~/.gitconfig" = "read"
-"~/.gitconfig.local" = "read"
-"~/.local/bin" = "read"
-"~/.profile" = "read"
-"~/.ssh" = "read"
-"~/dotfiles/.agents" = "read"
-"~/dotfiles/.claude" = "read"
-"~/dotfiles/.codex" = "read"
-"~/dotfiles/.config" = "read"
-"~/dotfiles/.git/config" = "read"
-"~/dotfiles/.git/hooks" = "read"
-"~/dotfiles/.local" = "read"
-
 [shell_environment_policy.set]
 DBUS_SESSION_BUS_ADDRESS = "unix:path=/home/YOU/.cache/agent-bus/bus"
 ```
 
-## Managed Claude Code settings
+## Global rules before project rules
 
-User and project settings cannot override the rules in `/etc/claude-code/managed-settings.json`, and changing that file needs `sudo`. On a new machine, read the copy here, then install it before starting the sync:
+A project can supply settings, hooks and instructions, and in both agents a trusted project's settings override personal ones. Two root-owned files come before both, and changing them needs `sudo`:
+
+- `/etc/claude-code/managed-settings.json` fixes the deny and ask rules, runs `agent-sandbox` by its absolute path, ignores hooks from settings files, and blanks the helper commands and startup variables that would run code outside the sandbox. Put a personal hook in this file, because one in `~/.claude/settings.json` does not run.
+- `/etc/codex/requirements.toml` allows only its own sandbox profile, so neither a project nor the app can turn the sandbox off.
+
+Instructions are different. `AGENTS.md` says that global rules come before project text, but that is a request to the agent, not a block.
+
+On a new machine, read the copies here, then install them before starting the sync:
+
+```bash
+sudo ln -s ~/dotfiles/.local/bin/agent-sandbox /usr/local/bin/agent-sandbox
+```
 
 ```bash
 sudo install -D -m 644 -o root -g root ~/dotfiles/etc/claude-code/managed-settings.json /etc/claude-code/managed-settings.json
 ```
 
-To change the rules, edit the installed file, and the sync publishes it:
-
 ```bash
-sudoedit /etc/claude-code/managed-settings.json
+sudo install -D -m 644 -o root -g root ~/dotfiles/etc/codex/requirements.toml /etc/codex/requirements.toml
 ```
+
+To change the rules, edit the installed files with `sudoedit`, and the sync publishes them.
 
 ## Run the tests
 
