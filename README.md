@@ -4,9 +4,9 @@ Shell, Git, [mise](https://mise.jdx.dev), VS Code and coding agent configuration
 
 | Path | Purpose |
 |---|---|
-| `.bashrc` | Puts mise on `PATH` and activates it |
+| `.bashrc` | Puts mise on `PATH` and activates it, and saves a long shell history after every command |
 | `.bash_aliases` | Shell aliases |
-| `.gitconfig` | GitHub login through `gh`, and an include of `~/.gitconfig.local` |
+| `.gitconfig` | GitHub login through `gh`, an include of `~/.gitconfig.local`, and a refusal to commit without a configured identity |
 | `.claude/CLAUDE.md` | Global instructions for Claude Code |
 | `.claude/settings.json` | Claude Code settings: no commit or PR attribution; denied environment listing, secret file reads, printing the `gh` token, force pushes and admin PR merges; a prompt before deleting a repository or release, using `gh secret`, or editing agent instructions, settings, skills or the sync; sandbox rules (sandbox turned off); and the auto mode description of this setup |
 | `.claude/skills/add-dotfile/SKILL.md` | Skill: publish a new config file through this repo |
@@ -28,6 +28,7 @@ Shell, Git, [mise](https://mise.jdx.dev), VS Code and coding agent configuration
 | `.config/systemd/user/dotfiles-sync.*` | Runs the sync on file changes and every 15 minutes |
 | `etc/claude-code/managed-settings.json` | Copy of `/etc/claude-code/managed-settings.json`: the root-owned Claude Code deny and ask rules |
 | `tests/` | Tests for the scripts; not copied to the home directory |
+| `.github/workflows/test.yml` | Runs the tests on GitHub |
 
 ## How the sync behaves
 
@@ -37,7 +38,7 @@ Shell, Git, [mise](https://mise.jdx.dev), VS Code and coding agent configuration
 - If the scan matches, nothing is committed and a desktop notification appears. The scan is a pattern list and cannot recognise every secret. It skips the product name `1password`, so a credential keyed `1password` is not caught.
 - Personal Git settings belong in `~/.gitconfig.local`, which is not synced.
 - It pushes all unpushed commits on `main`. If GitHub has commits this machine lacks, the push fails until you run `git pull --rebase`.
-- Changes to the scripts, units, tests, the `AGENTS.md` and skill symlinks, `LICENSE` and this README are committed by hand.
+- Changes to the scripts, units, tests, CI workflow, the `AGENTS.md` and skill symlinks, `LICENSE` and this README are committed by hand.
 
 ## Set up on a machine
 
@@ -114,6 +115,8 @@ sudoedit /etc/claude-code/managed-settings.json
 ```
 
 ## Run the tests
+
+GitHub runs them on every push and pull request. That is after a sync has published, so a failure reports a problem but cannot stop one.
 
 Run this after changing a script. It uses temporary directories, a local remote and stand-ins for `notify-send` and `code-insiders`, so nothing is published. It needs bash, git and `rg`.
 

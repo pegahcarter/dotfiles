@@ -1,0 +1,28 @@
+name: test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install the ripgrep pinned in mise.lock
+        run: |
+          pin() { sed -n '/^\[tools\.ripgrep\."platforms\.linux-x64"\]/,/^$/p' .config/mise/mise.lock | sed -n "s/^$1 = \"\(.*\)\"$/\1/p"; }
+          url=$(pin url)
+          sum=$(pin checksum)
+          curl -fsSL -o "$RUNNER_TEMP/rg.tgz" "$url"
+          echo "${sum#sha256:}  $RUNNER_TEMP/rg.tgz" | sha256sum -c
+          sudo tar -xzf "$RUNNER_TEMP/rg.tgz" --strip-components=1 -C /usr/local/bin --wildcards '*/rg'
+      - name: Test the sync and the secret scan
+        run: tests/sync.sh
