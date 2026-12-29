@@ -80,6 +80,11 @@ done
 scan "$T/plain"; rc=$?
 check "working rg: plain file clean" "[ $rc -eq 0 ]"
 
+# --- shared agent instructions: a broken link loads nothing and reports no error
+check "Codex instructions are the shared file" "[ '$src/.codex/AGENTS.md' -ef '$src/.agents/AGENTS.md' ]"
+import=$(sed -n 's/^@//p' "$src/.claude/CLAUDE.md")
+check "Claude instructions import the shared file" "[ '$src/.claude/$import' -ef '$src/.agents/AGENTS.md' ]"
+
 # --- dotfiles-sync, run from a copy of the working tree
 (cd "$src" && git ls-files -z --cached --others --exclude-standard | xargs -0 cp -P --parents -t "$T/repo")
 (cd "$T/repo" && cp --parents "${FILES[@]}" "$T/home/" && cp --parents "${SYSTEM_FILES[@]}" "$T/system/" && cp "$T/extensions" "$EXTENSIONS")
