@@ -25,6 +25,7 @@
       "Bash(gh release delete *)",
       "Bash(gh repo delete *)",
       "Bash(gh secret *)",
+      "Edit(~/.agents/AGENTS.md)",
       "Edit(~/.claude/CLAUDE.md)",
       "Edit(~/.claude/settings.json)",
       "Edit(~/.claude/settings.local.json)",
