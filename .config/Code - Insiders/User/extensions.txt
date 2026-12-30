@@ -10,5 +10,5 @@ tintinweb.vscode-ethover@0.0.8
 tintinweb.vscode-inline-bookmarks@0.1.0
 tintinweb.vscode-solidity-flattener@0.0.11
 tintinweb.vscode-solidity-language@0.0.7
-typescriptteam.native-preview@1.0.2
+typescriptteam.native-preview@1.1.0
 waderyan.gitblame@14.0.0
