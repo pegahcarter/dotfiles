@@ -59,6 +59,10 @@
   "model": "sonnet",
   "cleanupPeriodDays": 36500,
   "outputStyle": "Carter",
+  "skillOverrides": {
+    "anthropic-skills:android-widget-builder": "off",
+    "anthropic-skills:iphone-widget-builder": "off"
+  },
   "extraKnownMarketplaces": {
     "1password": {
       "source": {
