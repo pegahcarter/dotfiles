@@ -28,6 +28,8 @@ jobs:
         run: tests/sync.sh
       - name: Test the Codex edit prompt
         run: tests/codex-confirm-edit.sh
+      - name: Test the Google Tasks script
+        run: node --test tests/google-tasks-subtasks.mjs
       - name: Install bwrap and allow it to create user namespaces
         run: |
           sudo apt-get install -y -qq bubblewrap

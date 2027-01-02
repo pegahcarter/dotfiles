@@ -26,6 +26,8 @@ PathChanged=%h/.config/mise/config.toml
 PathChanged=%h/.config/mise/miserc.toml
 PathChanged=%h/.config/mise/mise.lock
 PathChanged=%h/.config/Code - Insiders/User/settings.json
+PathChanged=%h/Documents/google-tasks-subtasks/Code.gs
+PathChanged=%h/Documents/google-tasks-subtasks/appsscript.json
 PathChanged=/etc/claude-code/managed-settings.json
 PathChanged=/etc/codex/requirements.toml
 # Watched but not published: rewritten when an extension is installed, removed or updated.
